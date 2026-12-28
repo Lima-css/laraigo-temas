@@ -4,8 +4,9 @@
   const defaults = { enabled: true, style: "nuevo", aurora: true, sleigh: true, snow: true, frost: true, message: true };
   const root = document.documentElement;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const STYLES = ["nuevo", "nordico", "papel", "gala", "retro", "dulce", "rosa", "aurora"];
-  const ILU = STYLES.slice(0, 5); // comparten las reglas xa-ilu de theme.css
+  const STYLES = ["nuevo", "peru", "nordico", "papel", "gala", "retro", "dulce", "rosa", "aurora"];
+  const ILU = STYLES.slice(0, 6); // comparten las reglas xa-ilu de theme.css
+  const isNY = (s) => s === "nuevo" || s === "peru"; // dibujados por newyear.js
   let prefs = defaults, sleigh = null, party = null, sky = null, snow = null, key = "", noSky = false;
 
   const isLogin = () => /sign-in/i.test(location.pathname);
@@ -95,7 +96,7 @@
     const host = login ? document.body : header();
     if (sky && !sky.canvas.isConnected) { sky.destroy(); sky = null; }
     if (!sky && host && !noSky) {
-      const art = style === "nuevo" ? window.XA_NEWYEAR : style === "dulce" ? window.XA_CANDY : ILU.includes(style) ? window.XA_SCENES : window.XA_SKY;
+      const art = isNY(style) ? window.XA_NEWYEAR : style === "dulce" ? window.XA_CANDY : ILU.includes(style) ? window.XA_SCENES : window.XA_SKY;
       sky = art.mount(host, login ? "scene" : "strip", still || !prefs.aurora, ILU.includes(style) ? style : style === "rosa");
       noSky = !sky; // sin WebGL no se reintenta: queda el degradado de theme.css
     }
@@ -103,13 +104,13 @@
     if (sleigh && !sleigh.canvas.isConnected) { sleigh.destroy(); sleigh = null; }
     if (!sleigh && host && prefs.sleigh && !still) {
       const kind = login ? "scene" : "strip";
-      sleigh = style === "nuevo" ? window.XA_NEWYEAR.plane(host, kind) : window.XA_SLEIGH.mount(host, kind);
+      sleigh = isNY(style) ? window.XA_NEWYEAR.plane(host, kind, style) : window.XA_SLEIGH.mount(host, kind);
     }
 
     // Año Nuevo cambia la escarcha por globos, copas y champán
-    const ny = style === "nuevo", left = login ? 0 : Math.max(0, document.querySelector(".MuiDrawer-paper")?.getBoundingClientRect().right || 0);
+    const ny = isNY(style), left = login ? 0 : Math.max(0, document.querySelector(".MuiDrawer-paper")?.getBoundingClientRect().right || 0);
     if (party && !party.canvas.isConnected) party = null;
-    if (!party && ny && prefs.frost) party = window.XA_NEWYEAR.party(document.body, login ? "scene" : "strip", still);
+    if (!party && ny && prefs.frost) party = window.XA_NEWYEAR.party(document.body, login ? "scene" : "strip", still, style);
     party?.canvas.style.setProperty("--left", left + "px");
 
     if (snow && !snow.canvas.isConnected) { snow.destroy(); snow = null; }
@@ -122,7 +123,7 @@
 
     const h = header();
     if (h && !login) {
-      const text = !prefs.message ? "" : style === "nuevo" ? window.XA_NEWYEAR.message() : message();
+      const text = !prefs.message ? "" : isNY(style) ? window.XA_NEWYEAR.message() : message();
       if ((h.getAttribute("data-xa-msg") || "") !== text) text ? h.setAttribute("data-xa-msg", text) : h.removeAttribute("data-xa-msg");
     }
   }

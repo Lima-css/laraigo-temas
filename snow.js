@@ -43,11 +43,11 @@
   }
 
   const SPARK = 6, STAR = 7, BURST = 8, DOT = 9, CONFETTI = 10;
-  const PAPER = ["#f7bd17", "#ff5c93", "#25bfd2", "#9a78f5"]; // CONFETTI + 0..3 papel, + 4..7 serpentina, + 8..11 círculo
+  // CONFETTI + 0..3 papel, + 4..7 serpentina, + 8..11 círculo
   function shape(x, r, kind, color) {
     if (kind >= CONFETTI) {
       const form = Math.floor((kind - CONFETTI) / 4);
-      x.fillStyle = x.strokeStyle = PAPER[(kind - CONFETTI) % 4];
+      x.fillStyle = x.strokeStyle = color;
       if (form === 0) x.fillRect(-r * 0.6, -r * 0.38, r * 1.2, r * 0.76);
       else {
         x.beginPath();
@@ -79,6 +79,7 @@
   }
 
   // Por estilo: colores [grande, chico] en login y en la app, color de los extras, y qué figuras caen aparte de los cristales
+  const PARTY = [...Array.from({ length: 12 }, (_, i) => CONFETTI + i), CONFETTI, CONFETTI + 1, CONFETTI + 2, CONFETTI + 3, STAR], NEON = ["#f7bd17", "#ff5c93", "#25bfd2", "#9a78f5"];
   const LOOK = {
     aurora: { login: ["#ffffff", "#d9ecff"], app: ["#6fa8e6", "#93bdf0"], frost: ["#e6f4ff", "#7fb0e8"], corners: 4, extra: [], p: 0 },
     rosa: { login: ["#ffffff", "#d9ecff"], app: ["#e07fa9", "#ec9fc0"], frost: ["#ffffff", "#e793b5"], corners: 4, extra: [HEART], hue: ["#ff6f9c", "#f0719c"], p: 0.3 },
@@ -86,7 +87,8 @@
     nordico: { login: ["#fffaf0", "#f3e3cf"], app: ["#c4565f", "#d98f90"], frost: ["#ffffff", "#d9a3a0"], corners: 0, extra: [HEART], hue: ["#fffaf0", "#3f7d64"], p: 0.25 },
     papel: { login: ["#fbf1dc", "#fbf1dc"], app: ["#86b39f", "#a9cbb9"], frost: ["#ffffff", "#a5c6b4"], corners: 0, extra: [DOT, DOT, STAR], hue: ["#f7d58c", "#e2aa48"], p: 1 },
     gala: { login: ["#fbe9b4", "#e6c473"], app: ["#c99a45", "#dcbc74"], frost: ["#ffffff", "#dcc07c"], corners: 0, extra: [SPARK], hue: ["#fbe9b4", "#cfa04a"], p: 0.75 },
-    nuevo: { login: ["#ffffff", "#ffe28a"], app: ["#b99be8", "#cdb7e6"], frost: ["#ffffff", "#cdb7e6"], corners: 0, extra: [...Array.from({ length: 12 }, (_, i) => CONFETTI + i), CONFETTI, CONFETTI + 1, CONFETTI + 2, CONFETTI + 3, STAR], hue: ["#ffe28a", "#f2b90f"], p: 1, party: true },
+    peru: { login: ["#ffffff", "#ffd97a"], app: ["#e8868d", "#f2b5b5"], frost: ["#ffffff", "#f2b5b5"], corners: 0, extra: PARTY, hue: ["#ffd97a", "#eab13c"], paper: [["#ffffff", "#ffd5d2", "#ff5a62", "#ffffff"], ["#d91023", "#f58c93", "#d91023", "#f7c1c0"]], p: 1, party: true },
+    nuevo: { login: ["#ffffff", "#ffe28a"], app: ["#b99be8", "#cdb7e6"], frost: ["#ffffff", "#cdb7e6"], corners: 0, extra: PARTY, hue: ["#ffe28a", "#f2b90f"], paper: [NEON, NEON], p: 1, party: true },
     retro: { login: ["#ffffff", "#ffffff"], app: ["#4ba39b", "#7fc3ba"], frost: ["#ffffff", "#8fccc3"], corners: 0, extra: [BURST, DOT], hue: ["#ffffff", "#ef8a70"], p: 0.8 },
   };
 
@@ -160,7 +162,7 @@
     const sizes = [3.5, 7, 11, 15];
     const sprites = sizes.map((r) => {
       const row = {};
-      for (const d of [0, 1, 2, ...look.extra]) row[d] = crystal(d, r, d > 2 && look.hue ? look.hue[side] : colors[r > 6 ? 0 : 1]);
+      for (const d of [0, 1, 2, ...look.extra]) row[d] = crystal(d, r, d >= CONFETTI ? look.paper[side][(d - CONFETTI) % 4] : d > 2 && look.hue ? look.hue[side] : colors[r > 6 ? 0 : 1]);
       return row;
     });
     const frost = frostSegments(opts.login ? 210 : 130, 4242);

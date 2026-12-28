@@ -1,5 +1,5 @@
 const defaults = { enabled: true, style: "nuevo", aurora: true, sleigh: true, snow: true, frost: true, message: true };
-const STYLES = ["nuevo", "nordico", "papel", "gala", "retro", "dulce", "rosa", "aurora"];
+const STYLES = ["nuevo", "peru", "nordico", "papel", "gala", "retro", "dulce", "rosa", "aurora"];
 const $ = (id) => document.getElementById(id);
 
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -14,14 +14,14 @@ function show(p) {
   const style = STYLES.includes(p.style) ? p.style : defaults.style;
   document.querySelector(`[name="style"][value="${style}"]`).checked = true;
   document.body.className = style;
-  const ny = style === "nuevo";
+  const ny = style === "nuevo" || style === "peru";
   $("count").textContent = ny ? window.XA_NEWYEAR.message() : xmas;
   $("flyer").textContent = ny ? "Avioneta con mensaje" : "Trineo de Santa";
   $("corners").textContent = ny ? "Globos y copas en las esquinas" : "Escarcha en las esquinas";
   $("falling").textContent = ny ? "Confeti" : "Nieve y figuras";
   if (drawn !== style) {
-    const ilu = STYLES.indexOf(style) < 5;
-    const art = style === "nuevo" ? window.XA_NEWYEAR : style === "dulce" ? window.XA_CANDY : ilu ? window.XA_SCENES : window.XA_SKY;
+    const ilu = STYLES.indexOf(style) < 6;
+    const art = ny ? window.XA_NEWYEAR : style === "dulce" ? window.XA_CANDY : ilu ? window.XA_SCENES : window.XA_SKY;
     sky?.destroy();
     sky = art.mount($("sky"), "scene", still, ilu ? style : style === "rosa");
     drawn = style;
