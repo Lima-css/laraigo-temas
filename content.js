@@ -1,0 +1,121 @@
+(() => {
+  "use strict";
+
+  const defaults = { enabled: true, style: "nuevo", aurora: true, sleigh: true, snow: true, frost: true, message: true };
+  const root = document.documentElement;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const STYLES = ["nuevo", "nordico", "papel", "gala", "retro", "dulce", "rosa", "aurora"];
+  const ILU = STYLES.slice(0, 5); // comparten las reglas xa-ilu de theme.css
+  let prefs = defaults, sleigh = null, sky = null, snow = null, key = "", noSky = false;
+
+  const isLogin = () => /sign-in/i.test(location.pathname);
+  const header = () => document.querySelector("header.MuiAppBar-root");
+
+  function message() {
+    const n = new Date(), y = n.getFullYear();
+    const today = Date.UTC(y, n.getMonth(), n.getDate()), xmas = Date.UTC(y, 11, 25);
+    const days = Math.round((xmas - today) / 86400000);
+    if (days === 0) return "Feliz Navidad";
+    if (days === 1) return "Hoy es Nochebuena";
+    if (days < 0) return "Felices fiestas";
+    return "Faltan " + days + " días para Navidad";
+  }
+
+  // Login: sin conocer sus clases (cambian en cada versión), se ubica la caja a partir del campo de contraseña
+  // y se vuelven transparentes los fondos que taparían el paisaje. No se lee ningún valor del formulario.
+  function markLogin() {
+    if (document.querySelector("[data-xa-card]")) return;
+    const pass = document.querySelector('input[type="password"]');
+    if (!pass) return;
+    clearMarks();
+    let card = pass.closest("form") || pass.parentElement;
+    for (let e = card.parentElement; e && e !== document.body; e = e.parentElement) {
+      const r = e.getBoundingClientRect();
+      if (r.width > 580 || r.height > innerHeight * 0.96) break;
+      card = e;
+    }
+    card.setAttribute("data-xa-card", parseFloat(getComputedStyle(card).paddingLeft) < 16 ? "pad" : "");
+    for (let e = card.parentElement; e && e !== document.body; e = e.parentElement) {
+      e.setAttribute("data-xa-clear", "");
+      // Paneles laterales grandes (p. ej. la mitad de color junto al formulario)
+      for (const s of e.children) {
+        const r = s.getBoundingClientRect();
+        if (s !== card && !s.contains(card) && r.width > innerWidth * 0.3 && r.height > innerHeight * 0.7 && !/^(IMG|VIDEO|CANVAS)$/.test(s.tagName)) s.setAttribute("data-xa-panel", "");
+      }
+    }
+  }
+
+  // Chat: marca el panel que usa un papel tapiz repetido para poner el navideño
+  function markWall() {
+    if (document.querySelector("[data-xa-wall]")) return;
+    const main = document.querySelector("main");
+    if (!main) return;
+    const m = main.getBoundingClientRect();
+    for (const fx of [0.35, 0.5, 0.65]) {
+      for (const e of document.elementsFromPoint(m.left + m.width * fx, innerHeight * 0.5)) {
+        if (!main.contains(e) || e === main) continue;
+        const r = e.getBoundingClientRect();
+        if (r.width < 260 || r.height < 200) continue;
+        if (getComputedStyle(e).backgroundImage.includes("url(")) { e.setAttribute("data-xa-wall", ""); return; }
+      }
+    }
+  }
+
+  function clearMarks() {
+    for (const a of ["data-xa-card", "data-xa-clear", "data-xa-panel", "data-xa-wall", "data-xa-msg"])
+      for (const e of document.querySelectorAll("[" + a + "]")) e.removeAttribute(a);
+  }
+
+  function teardown() {
+    sky?.destroy(); snow?.destroy(); sleigh?.destroy();
+    sky = snow = sleigh = null;
+    clearMarks();
+  }
+
+  function sync() {
+    const login = isLogin(), k = JSON.stringify([prefs, login]);
+    if (k !== key) { teardown(); key = k; noSky = false; }
+    root.classList.toggle("xa-on", prefs.enabled);
+    root.classList.toggle("xa-login", prefs.enabled && login);
+    root.classList.toggle("xa-app", prefs.enabled && !login);
+    const style = STYLES.includes(prefs.style) ? prefs.style : defaults.style;
+    for (const s of STYLES) root.classList.toggle("xa-" + s, prefs.enabled && (s === style || (s === "rosa" && style === "dulce")));
+    root.classList.toggle("xa-ilu", prefs.enabled && ILU.includes(style));
+    if (!prefs.enabled) return;
+
+    if (login) markLogin(); else markWall();
+
+    const host = login ? document.body : header();
+    if (sky && !sky.canvas.isConnected) { sky.destroy(); sky = null; }
+    if (!sky && host && !noSky) {
+      const art = style === "nuevo" ? window.XA_NEWYEAR : style === "dulce" ? window.XA_CANDY : ILU.includes(style) ? window.XA_SCENES : window.XA_SKY;
+      sky = art.mount(host, login ? "scene" : "strip", still || !prefs.aurora, ILU.includes(style) ? style : style === "rosa");
+      noSky = !sky; // sin WebGL no se reintenta: queda el degradado de theme.css
+    }
+
+    if (sleigh && !sleigh.canvas.isConnected) { sleigh.destroy(); sleigh = null; }
+    if (!sleigh && host && prefs.sleigh && !still) {
+      const kind = login ? "scene" : "strip";
+      sleigh = style === "nuevo" ? window.XA_NEWYEAR.plane(host, kind) : window.XA_SLEIGH.mount(host, kind);
+    }
+
+    if (snow && !snow.canvas.isConnected) { snow.destroy(); snow = null; }
+    if (!snow && (prefs.snow || prefs.frost)) {
+      snow = window.XA_SNOW.mount(document.body, {
+        login, style, snow: prefs.snow, frost: prefs.frost, still,
+        bounds: () => ({ left: login ? 0 : Math.max(0, document.querySelector(".MuiDrawer-paper")?.getBoundingClientRect().right || 0) }),
+      });
+    }
+
+    const h = header();
+    if (h && !login) {
+      const text = !prefs.message ? "" : style === "nuevo" ? window.XA_NEWYEAR.message() : message();
+      if ((h.getAttribute("data-xa-msg") || "") !== text) text ? h.setAttribute("data-xa-msg", text) : h.removeAttribute("data-xa-msg");
+    }
+  }
+
+  const load = () => chrome.storage.sync.get(defaults, (p) => { prefs = p; sync(); });
+  load();
+  chrome.storage.onChanged.addListener((_, area) => { if (area === "sync") load(); });
+  setInterval(sync, 1000); // la app cambia de ruta y rehace el DOM sin recargar
+})();

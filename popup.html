@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>laraigo-temas</title>
+<link rel="stylesheet" href="newyear.css">
+<link rel="stylesheet" href="popup.css">
+<header id="sky">
+  <h1>laraigo-temas</h1>
+  <p id="count"></p>
+</header>
+<main>
+  <label class="master"><span>Activar tema</span><input type="checkbox" id="enabled"></label>
+  <fieldset id="fx">
+    <div class="styles" role="radiogroup" aria-label="Estilo">
+      <label class="nuevo"><input type="radio" name="style" value="nuevo">Año Nuevo</label>
+      <label class="nordico"><input type="radio" name="style" value="nordico">Nórdico</label>
+      <label class="papel"><input type="radio" name="style" value="papel">Papel</label>
+      <label class="gala"><input type="radio" name="style" value="gala">Gala</label>
+      <label class="retro"><input type="radio" name="style" value="retro">Retro</label>
+      <label class="dulce"><input type="radio" name="style" value="dulce">Dulce</label>
+      <label class="rosa"><input type="radio" name="style" value="rosa">Rosado</label>
+      <label class="aurora"><input type="radio" name="style" value="aurora">Aurora</label>
+    </div>
+    <label><span>Fondo en movimiento</span><input type="checkbox" id="aurora"></label>
+    <label><span id="falling">Nieve y figuras</span><input type="checkbox" id="snow"></label>
+    <label><span id="flyer">Trineo de Santa</span><input type="checkbox" id="sleigh"></label>
+    <label><span>Escarcha en las esquinas</span><input type="checkbox" id="frost"></label>
+    <label><span>Cuenta regresiva en la barra</span><input type="checkbox" id="message"></label>
+  </fieldset>
+  <p id="status" role="status"></p>
+</main>
+<script src="sky.js"></script>
+<script src="candy.js"></script>
+<script src="scenes.js"></script>
+<script src="newyear.js"></script>
+<script src="popup.js"></script>
+</html>
