@@ -17,9 +17,31 @@ html.xa-on.xa-nuevo {
 .xa-art-nuevo em { position: absolute; top: 0; filter: drop-shadow(0 0 12px rgba(255, 170, 70, 0.8)); animation: xa-ny-rise 34s linear infinite; }
 .xa-art-nuevo em svg { display: block; width: 100%; }
 .xa-art-nuevo.xa-still :is(em, .xa-wheel, .xa-bulb) { animation-play-state: paused; }
+.xa-art-nuevo i::before { background: #ffe28a !important; opacity: 0.7; }
+.xa-art-nuevo i { width: 70px; margin-left: -35px; }
+.xa-art-nuevo .xa-tile { animation: xa-ny-tile 1.5s ease-in-out infinite alternate; }
+.xa-party { position: fixed; inset: auto 0 0 var(--left, 0); height: 0; pointer-events: none; }
+.xa-party svg { position: absolute; bottom: 0; overflow: visible; }
+.xa-party svg:first-child { left: 8px; }
+.xa-party svg:last-child { right: 8px; }
+.xa-party-scene { z-index: -1; }
+.xa-party-scene svg { width: clamp(150px, 19vw, 320px); }
+.xa-party-strip { z-index: 1198; opacity: 0.8; }
+.xa-party-strip svg { width: 118px; }
+.xa-party-strip .xa-toast path[stroke] { stroke: #d3a93a; }
+.xa-party .xa-float { animation: xa-ny-float 3.6s ease-in-out infinite alternate; }
+.xa-party .xa-fizz { animation: xa-ny-fizz 2s linear infinite; }
+.xa-party .xa-toast { transform-origin: 148px 260px; animation: xa-ny-toast 1.7s ease-in-out infinite alternate; }
+.xa-party .xa-toast2 { transform-origin: 204px 260px; animation-name: xa-ny-toast2; }
+.xa-party.xa-still * { animation: none; }
 .xa-plane.xa-sleigh-scene { width: 300px; }
 .xa-plane.xa-sleigh-strip { width: 132px; top: 21px; }
 @keyframes xa-ny-turn { to { transform: rotate(1turn); } }
 @keyframes xa-ny-bulb { from { opacity: 0.35; } to { opacity: 1; } }
 @keyframes xa-ny-rise { from { transform: translate(0, 82vh) scale(0.5); opacity: 0; } 12% { opacity: 0.95; } 50% { transform: translate(26px, 40vh) scale(0.85); } 88% { opacity: 0.9; } to { transform: translate(-14px, -90px) scale(1.1); opacity: 0; } }
+@keyframes xa-ny-tile { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes xa-ny-float { from { transform: translateY(4px) rotate(-4deg); } to { transform: translateY(-7px) rotate(5deg); } }
+@keyframes xa-ny-fizz { from { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-42px); opacity: 0; } }
+@keyframes xa-ny-toast { from { transform: rotate(-5deg); } to { transform: rotate(1deg); } }
+@keyframes xa-ny-toast2 { from { transform: rotate(5deg); } to { transform: rotate(-1deg); } }
 @media (prefers-reduced-motion: reduce) { .xa-art-nuevo :is(em, .xa-wheel, .xa-bulb) { animation-play-state: paused; } }

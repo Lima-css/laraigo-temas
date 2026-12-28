@@ -43,11 +43,19 @@
   }
 
   const SPARK = 6, STAR = 7, BURST = 8, DOT = 9, CONFETTI = 10;
-  const PAPER = ["#f7bd17", "#ff5c93", "#25bfd2", "#9a78f5"]; // CONFETTI + 0..3
+  const PAPER = ["#f7bd17", "#ff5c93", "#25bfd2", "#9a78f5"]; // CONFETTI + 0..3 papel, + 4..7 serpentina, + 8..11 círculo
   function shape(x, r, kind, color) {
     if (kind >= CONFETTI) {
-      x.fillStyle = PAPER[kind - CONFETTI];
-      x.fillRect(-r * 0.6, -r * 0.38, r * 1.2, r * 0.76);
+      const form = Math.floor((kind - CONFETTI) / 4);
+      x.fillStyle = x.strokeStyle = PAPER[(kind - CONFETTI) % 4];
+      if (form === 0) x.fillRect(-r * 0.6, -r * 0.38, r * 1.2, r * 0.76);
+      else {
+        x.beginPath();
+        if (form === 2) { x.arc(0, 0, r * 0.42, 0, TAU); x.fill(); return; }
+        x.lineWidth = Math.max(1.2, r / 4.5); x.lineCap = "round";
+        for (let i = 0; i <= 24; i++) x.lineTo(Math.sin((i / 24) * TAU * 1.5) * r * 0.32, (i / 12 - 1) * r * 0.85);
+        x.stroke();
+      }
       return;
     }
     x.fillStyle = x.strokeStyle = color;
@@ -78,7 +86,7 @@
     nordico: { login: ["#fffaf0", "#f3e3cf"], app: ["#c4565f", "#d98f90"], frost: ["#ffffff", "#d9a3a0"], corners: 0, extra: [HEART], hue: ["#fffaf0", "#3f7d64"], p: 0.25 },
     papel: { login: ["#fbf1dc", "#fbf1dc"], app: ["#86b39f", "#a9cbb9"], frost: ["#ffffff", "#a5c6b4"], corners: 0, extra: [DOT, DOT, STAR], hue: ["#f7d58c", "#e2aa48"], p: 1 },
     gala: { login: ["#fbe9b4", "#e6c473"], app: ["#c99a45", "#dcbc74"], frost: ["#ffffff", "#dcc07c"], corners: 0, extra: [SPARK], hue: ["#fbe9b4", "#cfa04a"], p: 0.75 },
-    nuevo: { login: ["#ffffff", "#ffe28a"], app: ["#b99be8", "#cdb7e6"], frost: ["#ffffff", "#cdb7e6"], corners: 0, extra: [CONFETTI, CONFETTI + 1, CONFETTI + 2, CONFETTI + 3, STAR], hue: ["#ffe28a", "#f2b90f"], p: 1 },
+    nuevo: { login: ["#ffffff", "#ffe28a"], app: ["#b99be8", "#cdb7e6"], frost: ["#ffffff", "#cdb7e6"], corners: 0, extra: [...Array.from({ length: 12 }, (_, i) => CONFETTI + i), CONFETTI, CONFETTI + 1, CONFETTI + 2, CONFETTI + 3, STAR], hue: ["#ffe28a", "#f2b90f"], p: 1, party: true },
     retro: { login: ["#ffffff", "#ffffff"], app: ["#4ba39b", "#7fc3ba"], frost: ["#ffffff", "#8fccc3"], corners: 0, extra: [BURST, DOT], hue: ["#ffffff", "#ef8a70"], p: 0.8 },
   };
 
@@ -166,8 +174,8 @@
 
     let w = 0, h = 0, flakes = [], raf = 0, last = 0, prev = 0, dead = false, edge = { left: 0, top: 0 }, edgeAt = -1e9;
     const make = (y) => {
-      const q = Math.random(), z = q < 0.5 ? 0 : q < 0.8 ? 1 : q < 0.95 || !opts.login ? 2 : 3;
-      return { z, d: (z > 0 || look.p === 1) && Math.random() < look.p ? look.extra[Math.floor(Math.random() * look.extra.length)] : Math.floor(Math.random() * 3), x: Math.random() * w, y, v: (12 + z * 9) * (0.8 + Math.random() * 0.5),
+      const q = look.party ? 0.22 + Math.random() * 0.78 : Math.random(), z = q < 0.5 ? 0 : q < 0.8 ? 1 : q < 0.95 || !opts.login ? 2 : 3;
+      return { z, d: (z > 0 || look.p === 1) && Math.random() < look.p ? look.extra[Math.floor(Math.random() * look.extra.length)] : Math.floor(Math.random() * 3), x: Math.random() * w, y, v: (12 + z * 9) * (look.party ? 1.7 : 1) * (0.8 + Math.random() * 0.5),
         a: Math.random() * TAU, s: (Math.random() - 0.5) * 0.7, p: Math.random() * TAU };
     };
     function size() {
@@ -175,7 +183,7 @@
       w = innerWidth; h = innerHeight;
       canvas.width = Math.round(w * k); canvas.height = Math.round(h * k);
       ctx.setTransform(k, 0, 0, k, 0, 0);
-      const n = Math.min(170, Math.round((w * h) / (opts.login ? 9000 : 11500)));
+      const n = look.party ? Math.min(320, Math.round((w * h) / (opts.login ? 4200 : 6500))) : Math.min(170, Math.round((w * h) / (opts.login ? 9000 : 11500)));
       flakes = opts.snow ? Array.from({ length: n }, () => make(Math.random() * h)) : [];
     }
     function growFrost(all) {
@@ -188,6 +196,33 @@
         fctx.beginPath(); fctx.moveTo(x0, y0); fctx.lineTo(x1, y1); fctx.stroke();
       }
     }
+    // Cañones de confeti: disparan desde las esquinas de abajo y el papel cae despacio
+    let pops = [], popAt = 0;
+    function pop(t) {
+      const count = opts.login ? 70 : 38, power = h * (opts.login ? 2.3 : 1.7);
+      for (const dir of [1, -1]) for (let i = 0; i < count; i++) {
+        const a = 0.85 + Math.random() * 0.6, v = power * (0.35 + Math.random() * 0.65);
+        pops.push({ x: dir > 0 ? edge.left + 20 : w - 20, y: h - 20, vx: Math.cos(a) * v * dir, vy: -Math.sin(a) * v, d: CONFETTI + Math.floor(Math.random() * 12), z: Math.random() < 0.6 ? 1 : 2, a: Math.random() * TAU, s: (Math.random() - 0.5) * 9, p: Math.random() * TAU, born: t });
+      }
+      popAt = t + (opts.login ? 6 + Math.random() * 4 : 25 + Math.random() * 15);
+    }
+    function drawPops(t, dt) {
+      if (!popAt) popAt = t + 0.8;
+      if (t > popAt) pop(t);
+      const drag = Math.exp(-2.2 * dt);
+      pops = pops.filter((q) => t - q.born < 5 && q.y < h + 30);
+      for (const q of pops) {
+        q.vx *= drag; q.vy = q.vy * drag + 230 * dt;
+        q.x += (q.vx + Math.sin(t * 2 + q.p) * 18) * dt; q.y += q.vy * dt; q.a += q.s * dt * 0.6;
+        const sp = sprites[q.z][q.d];
+        ctx.globalAlpha = Math.min(1, (5 - (t - q.born)) / 1.5);
+        ctx.save();
+        ctx.translate(q.x, q.y); ctx.rotate(q.a);
+        if (q.d < CONFETTI + 4) ctx.scale(1, Math.cos(t * 6 + q.p));
+        ctx.drawImage(sp.img, -sp.size / 2, -sp.size / 2, sp.size, sp.size);
+        ctx.restore();
+      }
+    }
     function corner(x, y, sx, sy) {
       ctx.save(); ctx.translate(x, y); ctx.scale(sx, sy); ctx.drawImage(frostC, 0, 0, FS, FS); ctx.restore();
     }
@@ -195,6 +230,7 @@
       const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
       const t = now / 1000;
       ctx.clearRect(0, 0, w, h);
+      if (look.party && now - edgeAt > 1000) { edge = opts.bounds(); edgeAt = now; }
       if (opts.frost && (!opts.login || look.corners)) {
         if (now - edgeAt > 1000) { edge = opts.bounds(); edgeAt = now; }
         growFrost(opts.still);
@@ -213,10 +249,11 @@
         ctx.save();
         ctx.translate(f.x, f.y);
         ctx.rotate(f.d === HEART ? Math.sin(f.a) * 0.35 : f.a);
-        if (f.d >= CONFETTI) ctx.scale(1, Math.cos(t * 2.4 + f.p)); // el papel gira al caer
+        if (f.d >= CONFETTI && f.d < CONFETTI + 4) ctx.scale(1, Math.cos(t * 2.4 + f.p)); // el papel gira al caer
         ctx.drawImage(sp.img, -sp.size / 2, -sp.size / 2, sp.size, sp.size);
         ctx.restore();
       }
+      if (look.party && opts.snow && !opts.still) drawPops(t, dt);
       ctx.globalAlpha = 1;
     }
     function loop(now) {

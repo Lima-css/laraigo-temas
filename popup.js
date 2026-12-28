@@ -17,6 +17,7 @@ function show(p) {
   const ny = style === "nuevo";
   $("count").textContent = ny ? window.XA_NEWYEAR.message() : xmas;
   $("flyer").textContent = ny ? "Avioneta con mensaje" : "Trineo de Santa";
+  $("corners").textContent = ny ? "Globos y copas en las esquinas" : "Escarcha en las esquinas";
   $("falling").textContent = ny ? "Confeti" : "Nieve y figuras";
   if (drawn !== style) {
     const ilu = STYLES.indexOf(style) < 5;

@@ -6,7 +6,7 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const STYLES = ["nuevo", "nordico", "papel", "gala", "retro", "dulce", "rosa", "aurora"];
   const ILU = STYLES.slice(0, 5); // comparten las reglas xa-ilu de theme.css
-  let prefs = defaults, sleigh = null, sky = null, snow = null, key = "", noSky = false;
+  let prefs = defaults, sleigh = null, party = null, sky = null, snow = null, key = "", noSky = false;
 
   const isLogin = () => /sign-in/i.test(location.pathname);
   const header = () => document.querySelector("header.MuiAppBar-root");
@@ -67,8 +67,8 @@
   }
 
   function teardown() {
-    sky?.destroy(); snow?.destroy(); sleigh?.destroy();
-    sky = snow = sleigh = null;
+    sky?.destroy(); snow?.destroy(); sleigh?.destroy(); party?.destroy();
+    sky = snow = sleigh = party = null;
     clearMarks();
   }
 
@@ -99,10 +99,16 @@
       sleigh = style === "nuevo" ? window.XA_NEWYEAR.plane(host, kind) : window.XA_SLEIGH.mount(host, kind);
     }
 
+    // Año Nuevo cambia la escarcha por globos, copas y champán
+    const ny = style === "nuevo", left = login ? 0 : Math.max(0, document.querySelector(".MuiDrawer-paper")?.getBoundingClientRect().right || 0);
+    if (party && !party.canvas.isConnected) party = null;
+    if (!party && ny && prefs.frost) party = window.XA_NEWYEAR.party(document.body, login ? "scene" : "strip", still);
+    party?.canvas.style.setProperty("--left", left + "px");
+
     if (snow && !snow.canvas.isConnected) { snow.destroy(); snow = null; }
-    if (!snow && (prefs.snow || prefs.frost)) {
+    if (!snow && (prefs.snow || (prefs.frost && !ny))) {
       snow = window.XA_SNOW.mount(document.body, {
-        login, style, snow: prefs.snow, frost: prefs.frost, still,
+        login, style, snow: prefs.snow, frost: prefs.frost && !ny, still,
         bounds: () => ({ left: login ? 0 : Math.max(0, document.querySelector(".MuiDrawer-paper")?.getBoundingClientRect().right || 0) }),
       });
     }

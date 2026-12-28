@@ -16,6 +16,8 @@
     if (d.getMonth() === 0) return "¡Feliz " + y + "!";
     const days = Math.round((Date.UTC(y, 0, 1) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
     if (days > 1) return "Faltan " + days + " días para el " + y;
+    const sec = Math.ceil((new Date(y, 0, 1) - d) / 1000);
+    if (sec <= 60) return sec > 10 ? "¡Faltan " + sec + " segundos!" : "¡" + sec + "!";
     const min = Math.ceil((new Date(y, 0, 1) - d) / 60000), h = Math.floor(min / 60);
     return "Faltan " + [h && h + " h", min % 60 && (min % 60) + " min"].filter(Boolean).join(" ") + " para el " + y;
   }
@@ -76,8 +78,19 @@
   // ---------------- Fuegos artificiales ----------------
   // Cada explosión se calcula a partir de su edad, sin guardar el estado de cada chispa.
   function burst(x, y, r, born, i = Math.random() * 999) {
-    const type = Math.floor(rnd(i, 5) * 4), n = type === 3 ? 44 : 64, sparks = [];
+    const type = Math.floor(rnd(i, 5) * 6), n = type === 3 ? 44 : 64, sparks = []; // 3 sauce, 4 corazón, 5 estrella
     for (let k = 0; k < n; k++) {
+      if (type === 4) {
+        const q = (k / n) * TAU;
+        sparks.push([Math.sin(q) ** 3, -(13 * Math.cos(q) - 5 * Math.cos(2 * q) - 2 * Math.cos(3 * q) - Math.cos(4 * q)) / 16, 1]);
+        continue;
+      }
+      if (type === 5) {
+        const e = (k / n) * 10, j = Math.floor(e), f = e - j, P = (m) => { const l = m % 2 ? 0.42 : 1, g = (m * TAU) / 10 - TAU / 4; return [Math.cos(g) * l, Math.sin(g) * l]; };
+        const [x0, y0] = P(j), [x1, y1] = P(j + 1);
+        sparks.push([x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, 1]);
+        continue;
+      }
       const a = (k / n) * TAU + rnd(k + i, 6) * 0.12;
       sparks.push([Math.cos(a), Math.sin(a), type === 1 ? 1 : type === 2 ? (k % 2 ? 1 : 0.5) : 0.25 + 0.75 * Math.sqrt(rnd(k + i, 7))]);
     }
@@ -161,6 +174,8 @@
       if (now > next) {
         launch(now);
         if (scene && Math.random() < 0.35) launch(now + 0.25);
+        const d = new Date(), party = d.getMonth() === 0 && d.getDate() === 1; // el 1 de enero, el doble
+        if (scene && party) launch(now + 0.4);
         next = now + (scene ? 0.4 + Math.random() * 0.8 : 1.6 + Math.random() * 2);
       }
       paint(now);
@@ -173,6 +188,40 @@
     return () => { dead = true; cancelAnimationFrame(raf); window.removeEventListener("resize", size); document.removeEventListener("pointerdown", click); };
   }
 
+  // ---------------- Adornos: colgantes, globos y mesa de fiesta ----------------
+  const balloon = (c, d) => `<path fill="none" stroke="#fff3c9" stroke-opacity=".7" stroke-width="1.4" d="M0 32q-7 16 0 32t-2 34"/><path fill="${c}" d="M0-34C24-34 28-10 20 8 14 22 6 26 0 30-6 26-14 22-20 8-28-10-24-34 0-34z"/><path fill="${d}" d="M0-34C24-34 28-10 20 8 14 22 6 26 0 30 14 10 16-14 0-34z"/><path fill="${d}" d="M-5 35L0 28 5 35z"/><ellipse cx="-10" cy="-18" rx="4" ry="8" fill="#fff" opacity=".55" transform="rotate(20 -10 -18)"/>`;
+  const BALLOONS = [["#ffd23f", "#e8ad12"], ["#ff5c93", "#d93a74"], ["#3fdcec", "#1fb2c6"], ["#a98bff", "#8160e0"]];
+  const grapes = `<path fill="#5f9e3a" d="M0 14Q10-4 28 2 22 16 0 14z"/><path stroke="#7a5a2a" stroke-width="3" d="M0 16V4"/><g fill="#8fcf4d" stroke="#5f9e3a" stroke-width="1.5">${[[-20, 24], [0, 22], [20, 24], [-10, 37], [10, 37], [-19, 39], [19, 39], [0, 50], [-12, 52], [12, 52], [-5, 64], [6, 65]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9"/>`).join("")}</g>`;
+  const disco = (() => {
+    let t = "";
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 8; c++) {
+      const y = -24 + r * 8, half = Math.sqrt(Math.max(0, 30 * 30 - y * y)), x = Math.sin((c / 7 - 0.5) * 2.6) * half;
+      t += `<rect class="xa-tile" style="animation-delay:-${((r * 3 + c * 5) % 9) * 0.3}s" x="${(x - 3).toFixed(1)}" y="${(y - 3).toFixed(1)}" width="6" height="6" rx="1" fill="${HUES[(r * 2 + c) % 6]}"/>`;
+    }
+    return `<rect x="-5" y="0" width="10" height="8" fill="#ffd23f"/><g transform="translate(0 38)"><circle r="31" fill="#6a5aa8"/>${t}<path fill="#fff" opacity=".9" d="M-12-24Q-11-15-3-14-11-13-12-4-13-13-21-14-13-15-12-24z"/></g>`;
+  })();
+  const pend = `<path fill="#ffd23f" transform="translate(0 38)" d="M0-32L9-11 31-10 14 4 20 26 0 14-20 26-14 4-31-10-9-11z"/><path fill="#e8ad12" transform="translate(0 38)" d="M0-32L9-11 0 0zM31-10L14 4 0 0zM20 26L0 14 0 0zM-20 26L-14 4 0 0zM-31-10L-9-11 0 0z"/>`;
+  const curl = (c) => `<path fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M0 0q22 7 0 15t0 15 0 15 0 15 0 13"/>`;
+  const HANG = [disco, curl("#ff5c93"), pend, grapes, curl("#3fdcec"), disco, pend, curl("#ffd23f")];
+
+  const flute = (r) => `<g transform="rotate(${r})"><path fill="#fff" fill-opacity=".28" stroke="#fff6dc" stroke-width="2.5" d="M-19-96H19L15-30Q12-8 0-8-12-8-15-30z"/><path fill="#ffd23f" d="M-17-72H17L14.5-30Q12-10 0-10-12-10-14.5-30z"/><g fill="#fff8dd"><circle class="xa-fizz" cx="-6" cy="-24" r="2.5"/><circle class="xa-fizz" style="animation-delay:-.7s" cx="5" cy="-20" r="2"/><circle class="xa-fizz" style="animation-delay:-1.3s" cx="0" cy="-30" r="3"/></g><path stroke="#fff6dc" stroke-width="4" stroke-linecap="round" d="M0-8V34M-17 36H17"/></g>`;
+  const hat = `<path fill="#ff5c93" d="M0-86L36 0Q0 12-36 0z"/><path fill="#ffd23f" d="M-9-64L14-52 19-40-15-50zM-22-34L27-20 33-6-28-19z"/><circle cy="-88" r="10" fill="#3fdcec"/><path fill="none" stroke="#3fdcec" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 9" d="M-34 2Q0 14 34 2"/>`;
+  const bottle = `<g transform="rotate(16)"><path fill="#1f6b45" d="M-13-150H13V-112Q32-94 32-66V0H-32V-66Q-32-94-13-112z"/><path fill="#ffd23f" d="M-15-154H15V-118H-15z"/><path fill="#fff6dc" d="M-32-62H32V-26H-32z"/><path fill="#d79a10" d="M0-58l4 9 10 1-7 6 2 10-9-5-9 5 2-10-7-6 10-1z"/><path fill="#fff" opacity=".25" d="M-24-66q0-22 12-34v96h-12z"/></g><path fill="#c9d3ea" d="M-58-54H58L46 40H-46z"/><path fill="#e9eefb" d="M-58-54H-26L-22 40H-46z"/><path fill="#9facd0" d="M-64-62H64v13H-64z"/><g fill="#f4f8ff"><rect x="-46" y="-78" width="22" height="20" rx="4" transform="rotate(-12 -35 -68)"/><rect x="-6" y="-76" width="20" height="18" rx="4"/><rect x="28" y="-77" width="22" height="20" rx="4" transform="rotate(14 39 -67)"/></g>`;
+  const gift = (c, r) => `<path fill="${c}" d="M-34-48H34V0H-34z"/><path fill="${r}" d="M-7-48H7V0H-7zM-39-60H39v14H-39z"/><path fill="none" stroke="${r}" stroke-width="7" d="M0-62C-34-62-30-92 0-64 30-92 34-62 0-62z"/>`;
+  const bunch = (list) => list.map(([x, y, s, c, d], i) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="xa-float" style="animation-delay:-${i * 1.1}s">${balloon(...BALLOONS[c])}</g></g>`).join("");
+  const LEFT = bunch([[52, 96, 1.25, 0], [116, 66, 1.35, 1], [176, 104, 1.15, 3]]) + at(62, 262, 0.95, hat) + `<g class="xa-toast">${at(148, 224, 1, flute(13))}</g><g class="xa-toast xa-toast2">${at(204, 224, 1, flute(-13))}</g>` + at(110, 206, 0.8, grapes);
+  const RIGHT = bunch([[66, 104, 1.15, 2], [128, 62, 1.35, 0], [190, 98, 1.25, 1]]) + at(158, 222, 0.98, bottle) + at(48, 262, 0.95, gift("#7d4fd1", "#ffd23f")) + at(230, 262, 0.62, hat);
+
+  // Dos arreglos en las esquinas de abajo; content.js mantiene --left al borde del menú lateral
+  function party(host, kind, still) {
+    const el = document.createElement("div");
+    el.className = `xa-party xa-party-${kind}${still ? " xa-still" : ""}`;
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = svg("0 0 260 270", LEFT) + svg("0 0 260 270", RIGHT);
+    host.appendChild(el);
+    return { canvas: el, destroy: () => el.remove() };
+  }
+
   function mount(host, kind, still) {
     const el = document.createElement("div");
     el.className = `xa-sky xa-candy xa-art-nuevo xa-candy-${kind}${still ? " xa-still" : ""}`;
@@ -180,7 +229,8 @@
     // Marcado estático, sin ningún dato de la página
     el.innerHTML = `<canvas class="xa-fw"></canvas>` + (kind === "scene"
       ? svg("0 0 1600 900", city(), 'class="xa-candy-bg" preserveAspectRatio="xMidYMax slice"') +
-        [[6, 34, 30], [17, 24, 38], [26, 44, 33], [45, 20, 41], [58, 26, 36], [71, 40, 31], [83, 22, 40], [94, 32, 35]].map(([x, s, d], i) => `<em style="left:${x}%;width:${s}px;animation-duration:${d}s;animation-delay:-${i * 7.3}s">${lantern}</em>`).join("")
+        [[6, 34, 30], [17, 24, 38], [26, 44, 33], [45, 20, 41], [58, 26, 36], [71, 40, 31], [83, 22, 40], [94, 32, 35]].map(([x, s, d], i) => `<em style="left:${x}%;width:${s}px;animation-duration:${d}s;animation-delay:-${i * 7.3}s">${i % 2 ? svg("-30 -38 60 140", balloon(...BALLOONS[(i >> 1) % 4])) : lantern}</em>`).join("") +
+        [[4, 60], [11, 150], [20, 40], [29, 105], [70, 110], [79, 45], [88, 135], [96, 70]].map(([x, l], i) => `<i style="left:${x}%;--l:${l}px;animation-delay:-${(i * 0.9).toFixed(1)}s">${svg("-34 -4 68 92", HANG[i])}</i>`).join("")
       : "<b></b><b></b><u></u>");
     host.appendChild(el);
     const stop = fireworks(el.firstChild, kind, still);
@@ -197,5 +247,5 @@
     return { canvas: el, destroy: () => el.remove() };
   }
 
-  window.XA_NEWYEAR = { mount, plane, message, year, parts: { at, svg, rnd, buildings, wheel, clock, HUES } };
+  window.XA_NEWYEAR = { mount, plane, party, message, year, parts: { at, svg, rnd, buildings, wheel, clock, HUES } };
 })();
