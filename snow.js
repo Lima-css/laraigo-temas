@@ -196,33 +196,6 @@
         fctx.beginPath(); fctx.moveTo(x0, y0); fctx.lineTo(x1, y1); fctx.stroke();
       }
     }
-    // Cañones de confeti: disparan desde las esquinas de abajo y el papel cae despacio
-    let pops = [], popAt = 0;
-    function pop(t) {
-      const count = opts.login ? 70 : 38, power = h * (opts.login ? 2.3 : 1.7);
-      for (const dir of [1, -1]) for (let i = 0; i < count; i++) {
-        const a = 0.85 + Math.random() * 0.6, v = power * (0.35 + Math.random() * 0.65);
-        pops.push({ x: dir > 0 ? edge.left + 20 : w - 20, y: h - 20, vx: Math.cos(a) * v * dir, vy: -Math.sin(a) * v, d: CONFETTI + Math.floor(Math.random() * 12), z: Math.random() < 0.6 ? 1 : 2, a: Math.random() * TAU, s: (Math.random() - 0.5) * 9, p: Math.random() * TAU, born: t });
-      }
-      popAt = t + (opts.login ? 6 + Math.random() * 4 : 25 + Math.random() * 15);
-    }
-    function drawPops(t, dt) {
-      if (!popAt) popAt = t + 0.8;
-      if (t > popAt) pop(t);
-      const drag = Math.exp(-2.2 * dt);
-      pops = pops.filter((q) => t - q.born < 5 && q.y < h + 30);
-      for (const q of pops) {
-        q.vx *= drag; q.vy = q.vy * drag + 230 * dt;
-        q.x += (q.vx + Math.sin(t * 2 + q.p) * 18) * dt; q.y += q.vy * dt; q.a += q.s * dt * 0.6;
-        const sp = sprites[q.z][q.d];
-        ctx.globalAlpha = Math.min(1, (5 - (t - q.born)) / 1.5);
-        ctx.save();
-        ctx.translate(q.x, q.y); ctx.rotate(q.a);
-        if (q.d < CONFETTI + 4) ctx.scale(1, Math.cos(t * 6 + q.p));
-        ctx.drawImage(sp.img, -sp.size / 2, -sp.size / 2, sp.size, sp.size);
-        ctx.restore();
-      }
-    }
     function corner(x, y, sx, sy) {
       ctx.save(); ctx.translate(x, y); ctx.scale(sx, sy); ctx.drawImage(frostC, 0, 0, FS, FS); ctx.restore();
     }
@@ -230,7 +203,6 @@
       const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
       const t = now / 1000;
       ctx.clearRect(0, 0, w, h);
-      if (look.party && now - edgeAt > 1000) { edge = opts.bounds(); edgeAt = now; }
       if (opts.frost && (!opts.login || look.corners)) {
         if (now - edgeAt > 1000) { edge = opts.bounds(); edgeAt = now; }
         growFrost(opts.still);
@@ -253,7 +225,6 @@
         ctx.drawImage(sp.img, -sp.size / 2, -sp.size / 2, sp.size, sp.size);
         ctx.restore();
       }
-      if (look.party && opts.snow && !opts.still) drawPops(t, dt);
       ctx.globalAlpha = 1;
     }
     function loop(now) {
