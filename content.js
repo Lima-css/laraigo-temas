@@ -22,19 +22,26 @@
   }
 
   // Login: sin conocer sus clases (cambian en cada versión), se ubica la caja a partir del campo de contraseña
+  // o, si solo hay un botón de acceso (p. ej. "Iniciar sesión con ISAM"), del formulario;
   // y se vuelven transparentes los fondos que taparían el paisaje. No se lee ningún valor del formulario.
   function markLogin() {
     if (document.querySelector("[data-xa-card]")) return;
     const pass = document.querySelector('input[type="password"]');
-    if (!pass) return;
+    const form = pass ? pass.closest("form") || pass.parentElement : document.querySelector("main form, form");
+    if (!form) return;
     clearMarks();
-    let card = pass.closest("form") || pass.parentElement;
+    let card = form;
     for (let e = card.parentElement; e && e !== document.body; e = e.parentElement) {
       const r = e.getBoundingClientRect();
       if (r.width > 580 || r.height > innerHeight * 0.96) break;
       card = e;
     }
     card.setAttribute("data-xa-card", parseFloat(getComputedStyle(card).paddingLeft) < 16 ? "pad" : "");
+    // Sin botón de envío, el de acceso externo pasa a ser el principal
+    if (!card.querySelector('[type="submit"], .MuiButton-containedPrimary')) card.querySelector(".MuiButton-outlinedPrimary")?.setAttribute("data-xa-cta", "");
+    // Texto que cuelga por debajo de la caja (el copyright): va sobre el paisaje
+    const foot = card.lastElementChild;
+    if (foot && foot.getBoundingClientRect().top >= card.getBoundingClientRect().bottom - 1) foot.setAttribute("data-xa-foot", "");
     for (let e = card.parentElement; e && e !== document.body; e = e.parentElement) {
       e.setAttribute("data-xa-clear", "");
       // Paneles laterales grandes (p. ej. la mitad de color junto al formulario)
@@ -62,7 +69,7 @@
   }
 
   function clearMarks() {
-    for (const a of ["data-xa-card", "data-xa-clear", "data-xa-panel", "data-xa-wall", "data-xa-msg"])
+    for (const a of ["data-xa-card", "data-xa-cta", "data-xa-foot", "data-xa-clear", "data-xa-panel", "data-xa-wall", "data-xa-msg"])
       for (const e of document.querySelectorAll("[" + a + "]")) e.removeAttribute(a);
   }
 

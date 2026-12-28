@@ -55,8 +55,9 @@ html.xa-login [data-xa-card] input:not([class*="Mui"], [type="checkbox"], [type=
 html.xa-login [data-xa-card] input:not([class*="Mui"]):focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 html.xa-login [data-xa-card] .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline { border-color: var(--blue) !important; }
 html.xa-login [data-xa-card] a { color: #2350ad !important; }
+html.xa-login [data-xa-foot] { width: max-content !important; max-width: 90vw; left: 50%; translate: -50% 0; padding: 4px 14px; border-radius: 999px; background: rgba(12, 10, 40, 0.62); color: #fff !important; }
 
-html.xa-login [data-xa-card] :is(button[type="submit"], input[type="submit"], .MuiButton-containedPrimary):not(:disabled) {
+html.xa-login [data-xa-card] :is([data-xa-cta], button[type="submit"], input[type="submit"], .MuiButton-containedPrimary):not(:disabled) {
   background: var(--glow) !important;
   color: #fff !important;
   border: 0 !important;
@@ -163,7 +164,7 @@ html.xa-on.xa-rosa [data-xa-card] :is(h1, h2, h3, h4, h5),
 html.xa-on.xa-rosa [data-xa-card] input:not([type="checkbox"], [type="radio"], [type="submit"]) { color: var(--deep) !important; }
 html.xa-on.xa-rosa [data-xa-card] input:not([class*="Mui"], [type="checkbox"], [type="radio"], [type="submit"]) { border-color: #e5b3c7 !important; }
 html.xa-on.xa-rosa [data-xa-card] a { color: #a82463 !important; }
-html.xa-on.xa-rosa [data-xa-card] :is(button[type="submit"], input[type="submit"], .MuiButton-containedPrimary):not(:disabled) { box-shadow: 0 8px 24px rgba(201, 58, 134, 0.38) !important; }
+html.xa-on.xa-rosa [data-xa-card] :is([data-xa-cta], button[type="submit"], input[type="submit"], .MuiButton-containedPrimary):not(:disabled) { box-shadow: 0 8px 24px rgba(201, 58, 134, 0.38) !important; }
 
 html.xa-on.xa-rosa.xa-app header.MuiAppBar-root {
   background: linear-gradient(100deg, #7a2f63, #b04a80 45%, #7d3f88) !important;
@@ -229,8 +230,8 @@ html.xa-on.xa-rosa.xa-dulce.xa-app main { background: linear-gradient(180deg, #f
 html.xa-on.xa-rosa.xa-dulce.xa-app [data-xa-wall] { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 280' width='320' height='280'%3E%3Cg fill='none' stroke='%23f3adc5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M40 100V44a17 17 0 0 1 34 0v6h-12v-6a5 5 0 0 0-10 0v56zM40 88l12-8M40 72l12-8M40 56l12-8M46 32l8 8M66 29l-4 10'/%3E%3Ccircle cx='160' cy='68' r='28'/%3E%3Cpath d='M153 40v-8h14v8M160 32v-10M133 62q9-9 18 0t18 0 18 0M134 78q9-9 18 0t18 0 16 0'/%3E%3Cpath d='M262 30a14 14 0 0 1 10 24h14a7 7 0 0 1 0 14h-12l12 26a7 7 0 0 1-13 6l-11-20-11 20a7 7 0 0 1-13-6l12-26h-12a7 7 0 0 1 0-14h14a14 14 0 0 1 10-24zM257 42v1M267 42v1M257 49q5 4 10 0M262 64v1M262 74v1'/%3E%3Ccircle cx='56' cy='190' r='17'/%3E%3Cpath d='M39 184l-19-10v32l19-10M73 184l19-10v32l-19-10M56 173q12 9 0 17t0 17'/%3E%3Cpath d='M160 190c-44-2-40-38-14-28 10 4 14 18 14 28 0-10 4-24 14-28 26-10 30 26-14 28M154 194l-16 30M166 194l16 30'/%3E%3Cpath d='M262 236c-46-30-24-56 0-34 24-22 46 4 0 34z'/%3E%3C/g%3E%3Cg fill='%23f8c6d7'%3E%3Ccircle cx='110' cy='24' r='4'/%3E%3Ccircle cx='212' cy='112' r='4'/%3E%3Ccircle cx='106' cy='134' r='4'/%3E%3Ccircle cx='214' cy='164' r='4'/%3E%3Ccircle cx='8' cy='136' r='4'/%3E%3Ccircle cx='112' cy='252' r='4'/%3E%3Ccircle cx='306' cy='124' r='4'/%3E%3C/g%3E%3C/svg%3E"), #ffedf3 !important; }
 
 /* Botones: caramelo con costura de glaseado */
-html.xa-on.xa-rosa.xa-dulce :is(.MuiButton-containedPrimary, button[type="submit"]):not(:disabled) { position: relative; box-shadow: 0 4px 0 #951c49, 0 8px 18px rgba(176, 52, 104, 0.28) !important; }
-html.xa-on.xa-rosa.xa-dulce :is(.MuiButton-containedPrimary, button[type="submit"]):not(:disabled)::after { content: ""; position: absolute; inset: 3px; border: 1.5px dashed rgba(255, 255, 255, 0.75); border-radius: inherit; pointer-events: none; }
+html.xa-on.xa-rosa.xa-dulce :is(.MuiButton-containedPrimary, [data-xa-cta], button[type="submit"]):not(:disabled) { position: relative; box-shadow: 0 4px 0 #951c49, 0 8px 18px rgba(176, 52, 104, 0.28) !important; }
+html.xa-on.xa-rosa.xa-dulce :is(.MuiButton-containedPrimary, [data-xa-cta], button[type="submit"]):not(:disabled)::after { content: ""; position: absolute; inset: 3px; border: 1.5px dashed rgba(255, 255, 255, 0.75); border-radius: inherit; pointer-events: none; }
 html.xa-on.xa-rosa.xa-dulce.xa-app .MuiTabs-indicator { height: 5px; border-radius: 5px; background: repeating-linear-gradient(135deg, #e5487f 0 6px, #fff 6px 12px); box-shadow: 0 0 0 1px #f2a3bf; }
 html.xa-on.xa-rosa.xa-dulce.xa-app main .MuiAvatar-colorDefault { background: #ee86a9; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #f7bfd1; }
 html.xa-on.xa-rosa.xa-dulce.xa-app :is(.MuiDialog-paper, .MuiPopover-paper) { border: 2px solid #f4a9c3; border-radius: 22px; }
@@ -268,7 +269,7 @@ html.xa-on.xa-ilu [data-xa-card] :is(h1, h2, h3, h4, h5) { font-family: var(--fo
 html.xa-on.xa-ilu [data-xa-card] input:not([type="checkbox"], [type="radio"], [type="submit"]) { color: #2b2620 !important; }
 html.xa-on.xa-ilu [data-xa-card] input:not([class*="Mui"], [type="checkbox"], [type="radio"], [type="submit"]) { border-color: var(--line) !important; }
 html.xa-on.xa-ilu [data-xa-card] a { color: var(--accent) !important; }
-html.xa-on.xa-ilu.xa-login [data-xa-card] :is(button[type="submit"], input[type="submit"], .MuiButton-containedPrimary):not(:disabled),
+html.xa-on.xa-ilu.xa-login [data-xa-card] :is([data-xa-cta], button[type="submit"], input[type="submit"], .MuiButton-containedPrimary):not(:disabled),
 html.xa-on.xa-ilu.xa-app .MuiButton-containedPrimary:not(.Mui-disabled) {
   background: var(--btn) !important;
   color: var(--btn-fg) !important;
