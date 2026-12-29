@@ -1,10 +1,13 @@
 <!doctype html>
 <html lang="es">
+<head>
 <meta charset="utf-8">
 <title>laraigo-temas</title>
 <link rel="stylesheet" href="newyear.css">
 <link rel="stylesheet" href="peru.css">
 <link rel="stylesheet" href="popup.css">
+</head>
+<body>
 <header id="sky">
   <h1>laraigo-temas</h1>
   <p id="count"></p>
@@ -23,7 +26,7 @@
       <label class="rosa"><input type="radio" name="style" value="rosa">Rosado</label>
       <label class="aurora"><input type="radio" name="style" value="aurora">Aurora</label>
     </div>
-    <label><span>Fondo en movimiento</span><input type="checkbox" id="aurora"></label>
+    <label><span>Fondo en movimiento</span><input type="checkbox" id="motion"></label>
     <label><span id="falling">Nieve y figuras</span><input type="checkbox" id="snow"></label>
     <label><span id="flyer">Trineo de Santa</span><input type="checkbox" id="sleigh"></label>
     <label><span id="corners">Escarcha en las esquinas</span><input type="checkbox" id="frost"></label>
@@ -31,10 +34,12 @@
   </fieldset>
   <p id="status" role="status"></p>
 </main>
+<script src="config.js"></script>
 <script src="sky.js"></script>
 <script src="candy.js"></script>
 <script src="scenes.js"></script>
 <script src="newyear.js"></script>
 <script src="peru.js"></script>
 <script src="popup.js"></script>
+</body>
 </html>

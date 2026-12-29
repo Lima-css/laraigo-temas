@@ -1,0 +1,11 @@
+{
+  "name": "laraigo-temas",
+  "version": "2.6.0",
+  "private": true,
+  "description": "Extensión de Chrome (Manifest V3) con temas para Claro Laraigo.",
+  "scripts": {
+    "test": "node --test tests/config.test.js",
+    "check": "node --check config.js && node --check content.js && node --check popup.js && node --check sky.js",
+    "pack": "pwsh -NoProfile -File scripts/pack.ps1"
+  }
+}

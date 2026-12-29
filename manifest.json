@@ -2,14 +2,14 @@
   "manifest_version": 3,
   "name": "laraigo-temas",
   "version": "2.6.0",
-  "description": "Temas de Navidad y Año Nuevo para Claro Laraigo, con nieve, luces y fuegos artificiales. Solo cambia la apariencia.",
+  "description": "Nueve temas para Claro Laraigo: Año Nuevo, Perú, Nórdico, Papel, Gala, Retro, Dulce, Rosado y Aurora, con nieve, luces y fuegos artificiales. Solo cambia la apariencia.",
   "permissions": ["storage"],
   "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
   "content_scripts": [
     {
       "matches": ["https://claro.laraigo.com/*"],
       "css": ["theme.css", "newyear.css", "peru.css"],
-      "js": ["sky.js", "candy.js", "scenes.js", "newyear.js", "peru.js", "snow.js", "content.js"],
+      "js": ["config.js", "sky.js", "candy.js", "scenes.js", "newyear.js", "peru.js", "snow.js", "content.js"],
       "run_at": "document_idle"
     }
   ],

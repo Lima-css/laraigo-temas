@@ -1,26 +1,31 @@
 (() => {
   "use strict";
 
-  const defaults = { enabled: true, style: "nuevo", aurora: true, sleigh: true, snow: true, frost: true, message: true };
+  const { defaults, STYLES, ILU, isNY, normalize, load: loadPrefs, countdown } = window.XA_CONFIG;
   const root = document.documentElement;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const STYLES = ["nuevo", "peru", "nordico", "papel", "gala", "retro", "dulce", "rosa", "aurora"];
-  const ILU = STYLES.slice(0, 6); // comparten las reglas xa-ilu de theme.css
-  const isNY = (s) => s === "nuevo" || s === "peru"; // dibujados por newyear.js
-  let prefs = defaults, sleigh = null, party = null, sky = null, snow = null, key = "", noSky = false;
+  const started = Date.now();
 
-  const isLogin = () => /sign-in/i.test(location.pathname);
-  const header = () => document.querySelector("header.MuiAppBar-root");
+  // Selectores de la app de Laraigo (cambian con sus versiones): si algo deja de funcionar, se toca solo aquí.
+  const SEL = {
+    appBar: "header.MuiAppBar-root",
+    drawer: ".MuiDrawer-paper",
+    password: 'input[type="password"]',
+    submit: '[type="submit"], .MuiButton-containedPrimary',
+    ctaOutlined: ".MuiButton-outlinedPrimary",
+  };
+  const LOGIN_PATH = /sign-in/i;
 
-  function message() {
-    const n = new Date(), y = n.getFullYear();
-    const today = Date.UTC(y, n.getMonth(), n.getDate()), xmas = Date.UTC(y, 11, 25);
-    const days = Math.round((xmas - today) / 86400000);
-    if (days === 0) return "Feliz Navidad";
-    if (days === 1) return "Hoy es Nochebuena";
-    if (days < 0) return "Felices fiestas";
-    return "Faltan " + days + " días para Navidad";
-  }
+  let prefs = normalize({});
+  let loginNow = null, lastLeft = -1, noSky = false, timer = 0;
+  let sky = null, sleigh = null, party = null, snow = null;
+  let skyKey = "", sleighKey = "", partyKey = "", snowKey = "";
+  const warned = new Set();
+  const warnOnce = (k, msg) => { if (!warned.has(k)) { warned.add(k); console.warn("[laraigo-temas] " + msg); } };
+
+  const isLogin = () => LOGIN_PATH.test(location.pathname);
+  const header = () => document.querySelector(SEL.appBar);
+  const drawerRight = () => Math.max(0, document.querySelector(SEL.drawer)?.getBoundingClientRect().right || 0);
 
   // Login: sin conocer sus clases (cambian en cada versión), se ubica la caja a partir del campo de contraseña
   // o, si solo hay un botón de acceso (p. ej. "Iniciar sesión con ISAM"), del formulario;
@@ -32,10 +37,15 @@
     // Una marca que ya quedó en LUCARIO (versión anterior) se retira; una marca válida no se toca.
     if (marked && !ours(marked)) return;
     if (marked) clearMarks();
-    const pass = document.querySelector('input[type="password"]');
+    const pass = document.querySelector(SEL.password);
     const form = pass ? pass.closest("form") || pass.parentElement
       : [...document.querySelectorAll("main form, form")].find((f) => !ours(f));
-    if (!form || ours(form)) return;
+    if (!form) {
+      // La app renderiza el formulario después de cargar: se avisa solo si tarda demasiado
+      if (Date.now() - started > 8000) warnOnce("login-form", "No se encontró el formulario de acceso; el tema de login no marca la tarjeta.");
+      return;
+    }
+    if (ours(form)) return;
     clearMarks();
     let card = form;
     for (let e = card.parentElement; e && e !== document.body; e = e.parentElement) {
@@ -45,7 +55,7 @@
     }
     card.setAttribute("data-xa-card", parseFloat(getComputedStyle(card).paddingLeft) < 16 ? "pad" : "");
     // Sin botón de envío, el de acceso externo pasa a ser el principal
-    if (!card.querySelector('[type="submit"], .MuiButton-containedPrimary')) card.querySelector(".MuiButton-outlinedPrimary")?.setAttribute("data-xa-cta", "");
+    if (!card.querySelector(SEL.submit)) card.querySelector(SEL.ctaOutlined)?.setAttribute("data-xa-cta", "");
     // Texto que cuelga por debajo de la caja (el copyright): va sobre el paisaje
     const foot = card.lastElementChild;
     if (foot && foot.getBoundingClientRect().top >= card.getBoundingClientRect().bottom - 1) foot.setAttribute("data-xa-foot", "");
@@ -80,62 +90,103 @@
       for (const e of document.querySelectorAll("[" + a + "]")) e.removeAttribute(a);
   }
 
-  function teardown() {
+  function destroyAll() {
     sky?.destroy(); snow?.destroy(); sleigh?.destroy(); party?.destroy();
     sky = snow = sleigh = party = null;
-    clearMarks();
+    skyKey = sleighKey = partyKey = snowKey = "";
+    noSky = false;
   }
 
+  // Cada efecto tiene su propia clave: solo se recrea cuando cambia lo que le afecta.
   function sync() {
-    const login = isLogin(), k = JSON.stringify([prefs, login]);
-    if (k !== key) { teardown(); key = k; noSky = false; }
-    root.classList.toggle("xa-on", prefs.enabled);
-    root.classList.toggle("xa-login", prefs.enabled && login);
-    root.classList.toggle("xa-app", prefs.enabled && !login);
-    const style = STYLES.includes(prefs.style) ? prefs.style : defaults.style;
-    for (const s of STYLES) root.classList.toggle("xa-" + s, prefs.enabled && (s === style || (s === "rosa" && style === "dulce")));
-    root.classList.toggle("xa-ilu", prefs.enabled && ILU.includes(style));
-    if (!prefs.enabled) return;
+    const login = isLogin(), style = prefs.style, ny = isNY(style), ilu = ILU.includes(style), on = prefs.enabled;
+    if (login !== loginNow || !on) clearMarks();
+    loginNow = login;
+
+    root.classList.toggle("xa-on", on);
+    root.classList.toggle("xa-login", on && login);
+    root.classList.toggle("xa-app", on && !login);
+    for (const s of STYLES) root.classList.toggle("xa-" + s, on && (s === style || (s === "rosa" && style === "dulce")));
+    root.classList.toggle("xa-ilu", on && ilu);
+    if (!on) { destroyAll(); return; }
 
     if (login) markLogin(); else markWall();
 
     const host = login ? document.body : header();
+    if (!host && !login && Date.now() - started > 8000) warnOnce("header", "No se encontró la barra superior; los efectos del tema no se muestran en esta pantalla.");
+
+    // Cielo (WebGL). Si cambia el estilo, el modo de movimiento o la pantalla, se recrea.
+    const skyK = [login, style, prefs.motion].join("|");
+    if (skyK !== skyKey) { sky?.destroy(); sky = null; noSky = false; skyKey = skyK; }
     if (sky && !sky.canvas.isConnected) { sky.destroy(); sky = null; }
     if (!sky && host && !noSky) {
-      const art = isNY(style) ? window.XA_NEWYEAR : style === "dulce" ? window.XA_CANDY : ILU.includes(style) ? window.XA_SCENES : window.XA_SKY;
-      sky = art.mount(host, login ? "scene" : "strip", still || !prefs.aurora, ILU.includes(style) ? style : style === "rosa");
+      const art = ny ? window.XA_NEWYEAR : style === "dulce" ? window.XA_CANDY : ilu ? window.XA_SCENES : window.XA_SKY;
+      sky = art.mount(host, login ? "scene" : "strip", still || !prefs.motion, ilu ? style : style === "rosa");
       noSky = !sky; // sin WebGL no se reintenta: queda el degradado de theme.css
     }
 
+    // Trineo o avioneta
+    const sleighK = [login, style, prefs.sleigh].join("|");
+    if (sleighK !== sleighKey) { sleigh?.destroy(); sleigh = null; sleighKey = sleighK; }
     if (sleigh && !sleigh.canvas.isConnected) { sleigh.destroy(); sleigh = null; }
     if (!sleigh && host && prefs.sleigh && !still) {
       const kind = login ? "scene" : "strip";
-      sleigh = isNY(style) ? window.XA_NEWYEAR.plane(host, kind, style) : window.XA_SLEIGH.mount(host, kind);
+      sleigh = ny ? window.XA_NEWYEAR.plane(host, kind, style) : window.XA_SLEIGH.mount(host, kind);
     }
 
     // Año Nuevo cambia la escarcha por globos, copas y champán
-    const ny = isNY(style), left = login ? 0 : Math.max(0, document.querySelector(".MuiDrawer-paper")?.getBoundingClientRect().right || 0);
+    const left = login ? 0 : drawerRight();
+    const partyK = [login, style, prefs.frost].join("|");
+    if (partyK !== partyKey) { party?.destroy(); party = null; partyKey = partyK; }
     if (party && !party.canvas.isConnected) party = null;
     if (!party && ny && prefs.frost) party = window.XA_NEWYEAR.party(document.body, login ? "scene" : "strip", still, style);
-    party?.canvas.style.setProperty("--left", left + "px");
+    if (party && left !== lastLeft) party.canvas.style.setProperty("--left", left + "px");
+    lastLeft = left;
 
+    // Nieve y escarcha
+    const snowK = [login, style, prefs.snow, prefs.frost].join("|");
+    if (snowK !== snowKey) { snow?.destroy(); snow = null; snowKey = snowK; }
     if (snow && !snow.canvas.isConnected) { snow.destroy(); snow = null; }
     if (!snow && (prefs.snow || (prefs.frost && !ny))) {
       snow = window.XA_SNOW.mount(document.body, {
         login, style, snow: prefs.snow, frost: prefs.frost && !ny, still,
-        bounds: () => ({ left: login ? 0 : Math.max(0, document.querySelector(".MuiDrawer-paper")?.getBoundingClientRect().right || 0) }),
+        bounds: () => ({ left: login ? 0 : drawerRight() }),
       });
     }
 
     const h = header();
     if (h && !login) {
-      const text = !prefs.message ? "" : isNY(style) ? window.XA_NEWYEAR.message() : message();
+      const text = !prefs.message ? "" : ny ? window.XA_NEWYEAR.message() : countdown();
       if ((h.getAttribute("data-xa-msg") || "") !== text) text ? h.setAttribute("data-xa-msg", text) : h.removeAttribute("data-xa-msg");
     }
   }
 
-  const load = () => chrome.storage.sync.get(defaults, (p) => { prefs = p; sync(); });
-  load();
-  chrome.storage.onChanged.addListener((_, area) => { if (area === "sync") load(); });
-  setInterval(sync, 1000); // la app cambia de ruta y rehace el DOM sin recargar
+  // Se agrupan los cambios del DOM. Los nodos que pone la propia extensión (clases xa-*) se ignoran
+  // para no entrar en bucle.
+  // Sube solo hasta <body>: <html> lleva clases xa-* y no debe contar como nodo propio.
+  const own = (n) => {
+    for (let e = n; e && e !== document.body && e !== root; e = e.parentElement)
+      if (e.nodeType === 1 && [...e.classList].some((c) => c.startsWith("xa-"))) return true;
+    return false;
+  };
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(sync, 120);
+  }
+  const observer = new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === "attributes") { if (!own(r.target)) return schedule(); continue; }
+      if (own(r.target)) continue;
+      if ([...r.addedNodes, ...r.removedNodes].some((n) => !own(n))) return schedule();
+    }
+  });
+
+  const reload = () => loadPrefs((p) => { prefs = p; sync(); });
+  reload();
+  chrome.storage.onChanged.addListener((_, area) => { if (area === "sync") reload(); });
+  // La app cambia de ruta y rehace el DOM sin recargar: el observador lo detecta.
+  // popstate cubre el botón atrás; el temporizador de 60 s actualiza la cuenta regresiva al cambiar de día.
+  addEventListener("popstate", schedule);
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+  setInterval(schedule, 60000);
 })();

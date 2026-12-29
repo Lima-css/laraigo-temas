@@ -158,7 +158,7 @@ void main(){
     }
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      console.warn("[Navidad Aurora] El shader no compiló; se usa el fondo estático.");
+      console.warn("[laraigo-temas] El shader no compiló; se usa el fondo estático.");
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       return null;
     }
