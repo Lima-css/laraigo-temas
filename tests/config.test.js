@@ -6,7 +6,7 @@ const vm = require("node:vm");
 
 // Carga config.js en un contexto aislado, como lo haría el navegador.
 const sandbox = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "config.js"), "utf8"), sandbox);
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "src", "shared", "config.js"), "utf8"), sandbox);
 const { defaults, STYLES, normalize, countdown } = sandbox.window.XA_CONFIG;
 
 test("cuenta regresiva en las fechas clave", () => {
