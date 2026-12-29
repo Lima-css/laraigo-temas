@@ -26,10 +26,16 @@
   // o, si solo hay un botón de acceso (p. ej. "Iniciar sesión con ISAM"), del formulario;
   // y se vuelven transparentes los fondos que taparían el paisaje. No se lee ningún valor del formulario.
   function markLogin() {
-    if (document.querySelector("[data-xa-card]")) return;
+    // Los formularios de LUCARIO (panel y perfil) no son el login: no deben marcarse como tarjeta.
+    const ours = (f) => f.closest("#lucario-container, #lc-advisor-setup, .lucario-widget");
+    const marked = document.querySelector("[data-xa-card]");
+    // Una marca que ya quedó en LUCARIO (versión anterior) se retira; una marca válida no se toca.
+    if (marked && !ours(marked)) return;
+    if (marked) clearMarks();
     const pass = document.querySelector('input[type="password"]');
-    const form = pass ? pass.closest("form") || pass.parentElement : document.querySelector("main form, form");
-    if (!form) return;
+    const form = pass ? pass.closest("form") || pass.parentElement
+      : [...document.querySelectorAll("main form, form")].find((f) => !ours(f));
+    if (!form || ours(form)) return;
     clearMarks();
     let card = form;
     for (let e = card.parentElement; e && e !== document.body; e = e.parentElement) {
